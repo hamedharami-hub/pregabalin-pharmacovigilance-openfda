@@ -1,0 +1,41 @@
+{
+  "fetched_utc": "2026-12-01 04:39:57 UTC",
+  "api_endpoint": "https://api.fda.gov/drug/event.json",
+  "target_reports_per_drug": 10000,
+  "page_limit": 500,
+  "primary_suspect_filter": "drugcharacterization == '1' on exact openfda.generic_name match",
+  "drugs": {
+    "Pregabalin": {
+      "total_in_openfda": 274156,
+      "raw_fetched": 10000,
+      "role_breakdown": {
+        "Concomitant": 5616,
+        "Suspect": 4181,
+        "Interacting": 203
+      },
+      "primary_suspect_before_dedup": 4181,
+      "primary_suspect_after_dedup": 4181,
+      "date_min": "2025-12-19",
+      "date_max": "2026-09-30",
+      "final_rows_excluding_dual_suspect": 4046
+    },
+    "Gabapentin": {
+      "total_in_openfda": 370444,
+      "raw_fetched": 10000,
+      "role_breakdown": {
+        "Concomitant": 7767,
+        "Suspect": 2077,
+        "Unknown": 48,
+        "Interacting": 108
+      },
+      "primary_suspect_before_dedup": 2077,
+      "primary_suspect_after_dedup": 2077,
+      "date_min": "2026-04-01",
+      "date_max": "2026-09-30",
+      "final_rows_excluding_dual_suspect": 1942
+    }
+  },
+  "cross_drug_overlap_safetyreportids": 135,
+  "sample_csv_rows": 5988,
+  "sample_csv_size_mb": 1.115
+}

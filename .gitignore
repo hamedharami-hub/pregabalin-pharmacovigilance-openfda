@@ -1,0 +1,21 @@
+# Raw cached openFDA JSON pages (large, reproducible via fetch_data.py)
+data/raw/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Jupyter artifacts
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

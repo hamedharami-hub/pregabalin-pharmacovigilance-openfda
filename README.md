@@ -1,5 +1,12 @@
 # Pregabalin vs. Gabapentin Pharmacovigilance Comparison (FDA FAERS / openFDA)
 
+> **Start here (v1.0.0).** This repository is the **Gabapentinoid Safety Observatory**: a reproducible comparison of pregabalin and gabapentin in FDA FAERS with comparative signal detection, a data-quality sensitivity analysis, an older-adult sub-analysis, a co-medication (polysubstance) analysis and an interactive dashboard.
+>
+> - **Read the report (6 pages, PDF):** [`report/REPORT.pdf`](report/REPORT.pdf) — manuscript-style summary of everything below; source in [`report/REPORT.md`](report/REPORT.md).
+> - **Open the dashboard:** [`dashboard.html`](dashboard.html) — filter the cohort by drug, age group and seriousness (no installation needed).
+> - **Headline results:** 147 robust comparative signals after removing 174 report-cluster artefacts; the dominant robust pattern is misuse / dependence / polysubstance toxicity, stronger for pregabalin (e.g. substance use disorder, comparative ROR 8.06); in a dedicated co-medication sample, 93.5% of pregabalin death-outcome reports list another sedative or high-risk drug.
+> - **Credibility layer:** documented analysis plan, data dictionary and READUS-PV checklist in [`docs/`](docs/); verification tests in [`tests/`](tests/) (8/8 passing); changes in [`CHANGELOG.md`](CHANGELOG.md). A Zenodo DOI will be minted from the first tagged release (`.zenodo.json` is included).
+
 ## Research Question & Background
 
 How do the demographic profiles, reported adverse-event spectra, and serious-outcome proportions compare between **pregabalin** and **gabapentin** in recent post-marketing spontaneous reports submitted to the U.S. FDA Adverse Event Reporting System (FAERS)? Pregabalin and gabapentin are structurally related gabapentinoids (ligands of the $\alpha_2\delta$ subunit of voltage-gated calcium channels) widely prescribed for neuropathic pain, focal epilepsy, fibromyalgia, and anxiety-related conditions. Despite overlapping pharmacology, the two agents differ in pharmacokinetic linearity, regulatory scheduling (pregabalin is a Schedule V controlled substance in the United States), and real-world prescribing patterns—factors that have prompted ongoing pharmacovigilance interest in CNS depression, respiratory compromise, off-label prescribing, and misuse/polysubstance toxicity. This reproducible portfolio project extends the author's PharmD thesis background in **pregabalin analytical and pharmaceutical research** into post-marketing clinical drug-safety surveillance using public openFDA data.
@@ -82,13 +89,106 @@ At the default `0.50` threshold, strong class imbalance yields near-100% sensiti
 
 ---
 
+## Phase 1 Extension — Comparative Signal Detection, SOC Profile & Older-Adults Sub-Analysis
+
+Added 2026-12-02 in `signal_detection.py`; all outputs regenerate end-to-end from the same processed dataset.
+
+### Methods note — what kind of signal this is
+
+This dataset contains **only pregabalin and gabapentin primary-suspect reports**, not the full FAERS background, so a classic reporting odds ratio against "all other drugs in FAERS" cannot be computed from this sample alone. The analysis therefore computes a **comparative (drug-vs-drug) disproportionality**: for each MedDRA Preferred Term (PT) with a combined count of at least 10, pregabalin is compared with gabapentin as the reference cohort (ROR, PRR, 95% CI, Fisher exact p-values with Benjamini–Hochberg FDR control).
+
+### Data-quality finding that changes the analysis — a high-PT-count report cluster
+
+A cluster of reports carries an implausibly long PT list (median ~50 PTs per report, maximum 196; 387 reports with more than 20 reactions, 6.5% of the sample, 339 of them pregabalin). In the full cohort this cluster manufactures extreme apparent signals for hundreds of clinically unrelated PTs — for example *Lower limb fracture* (full-cohort ROR 142.8), *Type 2 diabetes mellitus* (ROR 143.9) and *Helicobacter infection* (ROR 142.8). A pre-specified **sensitivity analysis** therefore re-runs every signal after excluding reports with more than 20 reactions, and a signal is called **robust** only if it keeps the same direction and FDR significance in both cohorts. Of 321 PTs significant in the full cohort, only **147 are robust**; the other **174 are classified as cluster-driven artefacts** and listed separately in `results/artefact_watchlist.csv`. Any headline reading of this data that skips this step is not credible.
+
+![Comparative disproportionality volcano plot, sensitivity cohort, robust signals](figures/fig4_volcano.png)
+
+### Robust comparative signals (sensitivity cohort)
+
+Higher in **pregabalin** than gabapentin, dominated by a coherent misuse / dependence / polysubstance-toxicity pattern:
+
+| Reaction | n (preg vs gab) | Comparative ROR (95% CI) |
+| --- | ---: | ---: |
+| Respiratory depression | 55 vs 2 | 14.25 (3.47–58.47) |
+| Substance use disorder | 210 vs 14 | 8.06 (4.68–13.89) |
+| Altered state of consciousness | 83 vs 8 | 5.40 (2.61–11.18) |
+| Drug dependence | 105 vs 11 | 4.99 (2.67–9.31) |
+| Miosis | 62 vs 7 | 4.59 (2.09–10.04) |
+| Drug use disorder | 224 vs 28 | 4.29 (2.88–6.37) |
+| Drug abuse | 260 vs 42 | 3.33 (2.39–4.63) |
+| Withdrawal syndrome | 70 vs 12 | 3.02 (1.63–5.58) |
+| Toxicity to various agents | 571 vs 174 | 1.80 (1.50–2.15) |
+
+Higher in **gabapentin** than pregabalin: *Nightmare* (ROR 0.04, 0.02–0.09), *Sedation* (ROR 0.09, 0.06–0.15) and *Hyperhidrosis* (ROR 0.21, 0.15–0.30). Full table: `results/signal_table.csv` (580 PTs).
+
+### System Organ Class profile
+
+Using a manual primary-SOC mapping of frequent PTs (coverage: 79.6% of pregabalin reports and 74.4% of gabapentin reports have at least one mapped PT), the largest between-drug gaps are Psychiatric disorders (30.5% vs 23.4% of reports), Respiratory disorders (7.9% vs 4.3%) and Musculoskeletal disorders (5.3% vs 2.3%), consistent with the PT-level signals above.
+
+![System Organ Class heatmap](figures/fig5_soc_heatmap.png)
+
+### Older adults (age 65+) — an honest, mixed picture
+
+| Measure (age 65+) | Pregabalin (n = 669) | Gabapentin (n = 594) |
+| --- | ---: | ---: |
+| Fall reported | 6.7% | 4.0% |
+| Fall or any fracture | 7.0% | 4.2% |
+| Any fracture alone | 1.0% (n = 7) | 0.7% (n = 4) |
+| Sedation / CNS cluster | 20.5% | 20.4% |
+| Hospitalisation | 42.0% | 45.6% |
+| Death reported | 7.2% | 19.4% |
+
+Falls are reported more often in older pregabalin reports, but **fracture counts in this age group are far too small (7 vs 4) to support any fracture claim** — and the large all-ages fracture count for pregabalin (n = 162) sits almost entirely in the 18–64 group inside the high-PT-count cluster described above, i.e. it is an artefact of that cluster, not an older-adult finding. The higher death proportion in older gabapentin reports is likewise not interpretable as comparative risk: it is confounded by indication, co-medication and reporting patterns, and FAERS has no exposure denominator. Full table: `results/older_adults_summary.csv`.
+
+![Older adults sub-analysis](figures/fig6_older_adults.png)
+
+Reproduce with: `python signal_detection.py` (requires `scipy`, now in `requirements.txt`).
+
+---
+
+## Phase 2 Extension — Co-Medication Network & Interactive Dashboard
+
+Added 2026-12-02 in `fetch_comedication.py`, `comedication_analysis.py` and `build_dashboard.py`.
+
+### Co-medication sample and methods
+
+The main dataset does not retain the other drugs listed in each report, so a dedicated sample was fetched from the same openFDA endpoint: the 3,000 most recent raw reports per drug were scanned and reports where the index drug is the primary suspect were kept, giving **2,080 reports (pregabalin 1,438; gabapentin 642; receive dates 11 Jul – 30 Sep 2026)**. Every other listed product was mapped to curated high-risk classes (opioids, benzodiazepines, Z-drugs, antidepressants, antipsychotics, muscle relaxants, other sedating agents, and the other gabapentinoid). Name variants (salt and dosage-form suffixes) were merged to a base name for the individual-drug table; a residual FAERS quirk is that some products are listed only under a vague name such as "Pain reliever", which is retained as-is and not interpreted.
+
+### Headline finding — fatal reports are overwhelmingly polysubstance reports
+
+| Stratum | Any sedative / high-risk class | Opioid listed | Benzodiazepine listed |
+| --- | ---: | ---: | ---: |
+| Pregabalin, all reports (n = 1,438) | 64.2% | 35.1% | 30.3% |
+| **Pregabalin, death reported (n = 400)** | **93.5%** | **66.5%** | **47.5%** |
+| Gabapentin, all reports (n = 642) | 59.5% | 24.9% | 24.0% |
+| **Gabapentin, death reported (n = 70)** | **82.9%** | **50.0%** | **48.6%** |
+
+Read plainly: in this sample, a gabapentinoid report with a death outcome almost always lists at least one other sedative or high-risk drug, and in about half to two-thirds of cases an opioid. This is consistent with the Phase 1 pattern — the dominant reported-harm story for these drugs is **polysubstance CNS/respiratory depression**, not single-agent toxicity — and it is exactly why the death proportions in FAERS must never be quoted as single-drug fatality rates. Full strata (serious, hospitalised) are in `results/comedication_summary.csv`; top individual co-drugs (pregabalin: diazepam 16.2%, oxycodone 13.5%, tramadol 13.5%, quetiapine 13.2%, morphine 12.9%; gabapentin: duloxetine 15.6%, morphine 15.4%, amitriptyline 15.1%, venlafaxine 14.6%) are in `results/comedication_top_drugs.csv`. The other gabapentinoid is co-listed in 6.2% of pregabalin and 8.7% of gabapentin reports (18.6% of gabapentin death reports).
+
+![Co-medication network](figures/fig7_comedication_network.png)
+
+![Co-medication classes by outcome](figures/fig8_comedication_by_outcome.png)
+
+### Interactive dashboard
+
+`dashboard.html` (built by `build_dashboard.py`) is a single self-contained file — no server, no external libraries — that lets a reader filter the main cohort by drug, age group and seriousness (63 pre-computed views), and presents the robust Phase 1 signals, the older-adults summary and the Phase 1–2 figures on one page. It is designed to be opened directly or served via GitHub Pages.
+
+---
+
+## Phase 3 — Report, Credibility Layer & Release (v1.0.0)
+
+Added 2026-12-03. A manuscript-style report (`report/REPORT.md`, PDF built by `report/build_report_pdf.py` with reportlab; its tables and figures are pulled live from `results/` and `figures/` so the PDF cannot drift from the pipeline), a documented analysis plan with an open deviations log (`docs/ANALYSIS_PLAN.md` — documented retrospectively on 2026-12-03 and labelled as such, not presented as a prospective registration), a data dictionary (`docs/DATA_DICTIONARY.md`), a READUS-PV checklist mapping with honestly-marked partial items (`docs/READUS_PV_CHECKLIST.md`), and eight verification tests (`tests/test_pipeline.py`, all passing) that regenerate the headline numbers from the published files. Released as v1.0.0 with `CHANGELOG.md`, `CITATION.cff`, `LICENSE` (MIT) and `.zenodo.json` for DOI minting on the first tagged release.
+
+---
+
 ## Limitations
 
 1. **Spontaneous-Reporting Biases:** FAERS is a passive surveillance database subject to under-reporting, stimulated/notoriety reporting following regulatory warnings, and strong enrichment for expedited serious outcomes (explaining the 85–91% serious-report proportions observed here).
 2. **No Exposure Denominator or Incidence:** OpenFDA provides numerator counts only—without patient-level prescribing volume or duration of exposure, reporting proportions cannot be interpreted as incidence rates or relative clinical risk.
 3. **Confounding by Indication & Polysubstance Exposure:** Pregabalin and gabapentin are prescribed across overlapping but distinct clinical populations and frequently co-occur with opioids, benzodiazepines, or psychiatric medications; high death and *Toxicity to various agents* rates frequently reflect multi-drug overdose scenarios rather than monotherapy toxicity.
 4. **Incomplete Metadata & Residual Duplicates:** Patient age was missing in 22.6–28.0% of reports and sex in 16.2–18.5%. While deduplicating by `safetyreportid` removes versioned updates, duplicate submissions entered under distinct report IDs (e.g., separate manufacturer and consumer reports) cannot be fully eliminated without case-narrative linkage.
-5. **Unequal Calendar Windows & Illustrative Modeling:** Sampling the 10,000 most recent reports per drug covers ~9.4 months for pregabalin (`2025-12-19` to `2026-09-30`) versus ~6.0 months for gabapentin (`2026-04-01` to `2026-09-30`). The logistic regression model is strictly an **exploratory, illustrative summary of FAERS reporting correlates** and is **not** a validated clinical risk-prediction tool.
+5. **Co-Medication Sample (Phase 2):** The co-medication analysis uses a separate, smaller sample (2,080 primary-suspect reports from the 3,000 most recent raw reports per drug, Jul–Sep 2026) rather than the main cohort, because the main processed dataset does not retain co-listed drugs. A listed co-medication shows the drug appeared in the report, not that it was taken at the time of the event or contributed to it; class mapping is curated and name-variant merging is heuristic.
+6. **Unequal Calendar Windows & Illustrative Modeling:** Sampling the 10,000 most recent reports per drug covers ~9.4 months for pregabalin (`2025-12-19` to `2026-09-30`) versus ~6.0 months for gabapentin (`2026-04-01` to `2026-09-30`). The logistic regression model is strictly an **exploratory, illustrative summary of FAERS reporting correlates** and is **not** a validated clinical risk-prediction tool.
 
 ---
 

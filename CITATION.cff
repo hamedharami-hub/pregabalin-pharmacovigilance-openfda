@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+authors:
+  - family-names: "Haramipour"
+    given-names: "Hamed"
+    affiliation: "Independent researcher, Sydney, Australia"
+title: "Gabapentinoid Safety Observatory: Comparative Safety Reporting of Pregabalin and Gabapentin in FDA FAERS"
+version: 1.0.0
+date-released: 2026-12-03
+license: MIT
+abstract: >-
+  Reproducible pharmacovigilance pipeline comparing pregabalin and gabapentin
+  primary-suspect reports in FDA FAERS (openFDA): comparative disproportionality
+  with a sensitivity analysis for report-cluster artefacts, System Organ Class
+  profiling, an older-adult sub-analysis, a co-medication analysis, an
+  interactive dashboard and a manuscript-style report.
+keywords:
+  - pregabalin
+  - gabapentin
+  - pharmacovigilance
+  - FAERS
+  - disproportionality
+  - signal detection

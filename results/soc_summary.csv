@@ -1,0 +1,27 @@
+drug,soc,n_reports_with_soc,pct_of_drug_reports
+Pregabalin,Psychiatric disorders,1235,30.523974295600592
+Pregabalin,"Injury, poisoning and procedural complications",1526,37.71626297577855
+Pregabalin,Nervous system disorders,1181,29.189322787938703
+Pregabalin,Skin and subcutaneous tissue disorders,279,6.895699456253089
+Pregabalin,Gastrointestinal disorders,469,11.591695501730104
+Pregabalin,General disorders and administration site conditions,1112,27.483934750370736
+Pregabalin,Vascular disorders,113,2.7928818586258033
+Pregabalin,Musculoskeletal and connective tissue disorders,214,5.289174493326742
+Pregabalin,"Respiratory, thoracic and mediastinal disorders",321,7.933761739990113
+Pregabalin,Investigations,170,4.201680672268908
+Pregabalin,Renal and urinary disorders,82,2.026693030153238
+Pregabalin,Cardiac disorders,76,1.8783984181908058
+Pregabalin,_coverage_mapped_reports,3219,79.56005931784479
+Gabapentin,Psychiatric disorders,455,23.429454170957776
+Gabapentin,General disorders and administration site conditions,538,27.703398558187434
+Gabapentin,"Injury, poisoning and procedural complications",700,36.04531410916581
+Gabapentin,Gastrointestinal disorders,214,11.019567456230691
+Gabapentin,"Respiratory, thoracic and mediastinal disorders",84,4.3254376930998975
+Gabapentin,Nervous system disorders,530,27.291452111225542
+Gabapentin,Renal and urinary disorders,35,1.8022657054582905
+Gabapentin,Skin and subcutaneous tissue disorders,161,8.290422245108136
+Gabapentin,Vascular disorders,15,0.772399588053553
+Gabapentin,Cardiac disorders,26,1.3388259526261586
+Gabapentin,Musculoskeletal and connective tissue disorders,45,2.317198764160659
+Gabapentin,Investigations,23,1.184346035015448
+Gabapentin,_coverage_mapped_reports,1445,74.40782698249228
